@@ -2,9 +2,9 @@
 defined('ABSPATH') || exit;
 
 add_action('rest_api_init', function () {
-    register_rest_route('mev/v1', '/validate', [
+    register_rest_route('mailsafepro/v1', '/validate', [
         'methods'  => 'POST',
-        'permission_callback' => '__return_true',
+        'permission_callback' => '__return_true', // Public endpoint for frontend widget
         'args'     => [
             'email' => [
                 'required' => true,
@@ -13,11 +13,11 @@ add_action('rest_api_init', function () {
                 'sanitize_callback' => 'sanitize_email',
             ],
         ],
-        'callback' => 'mev_handle_validate',
+        'callback' => 'mailsafepro_handle_validate',
     ]);
 });
 
-function mev_get_client_ip() {
+function mailsafepro_get_client_ip() {
     foreach (['HTTP_CLIENT_IP','HTTP_X_FORWARDED_FOR','REMOTE_ADDR'] as $k) {
         if (!empty($_SERVER[$k])) {
             $v = sanitize_text_field(wp_unslash($_SERVER[$k]));
@@ -31,15 +31,15 @@ function mev_get_client_ip() {
     return '0.0.0.0';
 }
 
-function mev_rate_limited($ip) {
-    $key = 'mev_rl_' . hash('sha256', $ip);
+function mailsafepro_rate_limited($ip) {
+    $key = 'mailsafepro_rl_' . hash('sha256', $ip);
     $count = (int) get_transient($key);
     $count++;
     set_transient($key, $count, 30);
     return $count > 20;
 }
 
-function mev_handle_validate( WP_REST_Request $request ) {
+function mailsafepro_handle_validate( WP_REST_Request $request ) {
     $email = sanitize_email($request->get_param('email'));
     if (!$email) {
         return new WP_REST_Response(['valid'=>false, 'detail'=>'invalid_email'], 400);
@@ -59,21 +59,21 @@ function mev_handle_validate( WP_REST_Request $request ) {
         return new WP_REST_Response(['valid'=>null, 'detail'=>'forbidden_origin'], 403);
     }
 
-    $ip = mev_get_client_ip();
-    if (!$has_valid_nonce && mev_rate_limited($ip)) {
+    $ip = mailsafepro_get_client_ip();
+    if (!$has_valid_nonce && mailsafepro_rate_limited($ip)) {
         return new WP_REST_Response(['valid'=>null, 'detail'=>'rate_limited'], 200);
     }
 
     // cache
-    $ckey = 'mev_cache_' . md5(strtolower($email));
+    $ckey = 'mailsafepro_cache_' . md5(strtolower($email));
     $cached = get_transient($ckey);
     if (is_array($cached)) {
         return new WP_REST_Response($cached, 200);
     }
 
-    $base = rtrim(get_option('mev_api_base_url',''), '/');
-    $path = '/' . ltrim(get_option('mev_validate_path','/validate/email'), '/');
-    $key  = get_option('mev_api_key','');
+    $base = rtrim(get_option('mailsafepro_api_base_url',''), '/');
+    $path = '/' . ltrim(get_option('mailsafepro_validate_path','/validate/email'), '/');
+    $key  = get_option('mailsafepro_api_key','');
 
     if (!$base || !$key) {
         return new WP_REST_Response(['valid'=>null, 'detail'=>'api_not_configured'], 200);
@@ -113,7 +113,7 @@ function mev_handle_validate( WP_REST_Request $request ) {
     }
 
     // Strict mode policy
-    $strict = (int) get_option('mev_strict_mode', 0) === 1;
+    $strict = (int) get_option('mailsafepro_strict_mode', 0) === 1;
     if ($strict && $data['valid'] !== false) {
         $reject = isset($data['suggested_action']) && $data['suggested_action'] === 'reject';
         $high_risk = isset($data['risk_score']) && is_numeric($data['risk_score']) && (float)$data['risk_score'] >= 0.7;

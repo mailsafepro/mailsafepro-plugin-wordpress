@@ -9,8 +9,8 @@ add_action('admin_menu', function () {
         __('MailSafePro', 'mailsafepro'),
         __('MailSafePro', 'mailsafepro'),
         'manage_options',
-        'mev-settings',
-        'mev_settings_page_html'
+        'mailsafepro-settings',
+        'mailsafepro_settings_page_html'
     );
 });
 
@@ -18,48 +18,48 @@ add_action('admin_menu', function () {
  * Registro de opciones y campos.
  */
 add_action('admin_init', function () {
-    register_setting('mev_settings', 'mev_api_base_url', ['type'=>'string','sanitize_callback'=>'esc_url_raw']);
-    register_setting('mev_settings', 'mev_validation_path', ['type'=>'string','sanitize_callback'=>'sanitize_text_field']);
-    register_setting('mev_settings', 'mev_api_key',      ['type'=>'string','sanitize_callback'=>'sanitize_text_field']);
-    register_setting('mev_settings', 'mev_strict_mode',  ['type'=>'boolean','sanitize_callback'=>fn($v)=>$v?1:0, 'default'=>0]);
+    register_setting('mailsafepro_settings', 'mailsafepro_api_base_url', ['type'=>'string','sanitize_callback'=>'esc_url_raw']);
+    register_setting('mailsafepro_settings', 'mailsafepro_validation_path', ['type'=>'string','sanitize_callback'=>'sanitize_text_field']);
+    register_setting('mailsafepro_settings', 'mailsafepro_api_key',      ['type'=>'string','sanitize_callback'=>'sanitize_text_field']);
+    register_setting('mailsafepro_settings', 'mailsafepro_strict_mode',  ['type'=>'boolean','sanitize_callback'=>'absint', 'default'=>0]);
 
-    add_settings_section('mev_main', __('API settings', 'mailsafepro'), '__return_false', 'mev-settings');
+    add_settings_section('mailsafepro_main', __('API settings', 'mailsafepro'), '__return_false', 'mailsafepro-settings');
 
-    add_settings_field('mev_api_base_url', __('API Base URL', 'mailsafepro'), function () {
-        $v = get_option('mev_api_base_url', '');
-        echo '<input type="text" id="mev_api_base_url" name="mev_api_base_url" value="' . esc_attr($v) . '" class="regular-text" />';
-    }, 'mev-settings', 'mev_main');
+    add_settings_field('mailsafepro_api_base_url', __('API Base URL', 'mailsafepro'), function () {
+        $v = get_option('mailsafepro_api_base_url', '');
+        echo '<input type="text" id="mailsafepro_api_base_url" name="mailsafepro_api_base_url" value="' . esc_attr($v) . '" class="regular-text" />';
+    }, 'mailsafepro-settings', 'mailsafepro_main');
     
-    add_settings_field('mev_validation_path', __('Validation Path', 'mailsafepro'), function () {
-        $v = get_option('mev_validation_path', '/validate/email');
-        echo '<input type="text" id="mev_validation_path" name="mev_validation_path" value="' . esc_attr($v) . '" class="regular-text" />';
-    }, 'mev-settings', 'mev_main');
+    add_settings_field('mailsafepro_validation_path', __('Validation Path', 'mailsafepro'), function () {
+        $v = get_option('mailsafepro_validation_path', '/validate/email');
+        echo '<input type="text" id="mailsafepro_validation_path" name="mailsafepro_validation_path" value="' . esc_attr($v) . '" class="regular-text" />';
+    }, 'mailsafepro-settings', 'mailsafepro_main');
     
-    add_settings_field('mev_api_key', __('API Key (server-side)', 'mailsafepro'), function () {
-        $v = get_option('mev_api_key', '');
-        echo '<input type="password" id="mev_api_key" name="mev_api_key" value="' . esc_attr($v) . '" class="regular-text" autocomplete="off" />';
-    }, 'mev-settings', 'mev_main');  
+    add_settings_field('mailsafepro_api_key', __('API Key (server-side)', 'mailsafepro'), function () {
+        $v = get_option('mailsafepro_api_key', '');
+        echo '<input type="password" id="mailsafepro_api_key" name="mailsafepro_api_key" value="' . esc_attr($v) . '" class="regular-text" autocomplete="off" />';
+    }, 'mailsafepro-settings', 'mailsafepro_main');  
 
-    add_settings_field('mev_strict_mode', __('Strict mode', 'mailsafepro'), function () {
-        $v = (int) get_option('mev_strict_mode', 0);
-        echo '<label><input type="checkbox" name="mev_strict_mode" value="1" '.checked(1,$v,false).'> ' .
+    add_settings_field('mailsafepro_strict_mode', __('Strict mode', 'mailsafepro'), function () {
+        $v = (int) get_option('mailsafepro_strict_mode', 0);
+        echo '<label><input type="checkbox" name="mailsafepro_strict_mode" value="1" '.checked(1,$v,false).'> ' .
              esc_html__('Block when suggested_action=reject or risk_score ≥ 0.7', 'mailsafepro') .
              '</label>';
-    }, 'mev-settings', 'mev_main');
+    }, 'mailsafepro-settings', 'mailsafepro_main');
 });
 
 /**
  * Render de la página de ajustes y bloque de "Test connection".
  */
-function mev_settings_page_html() {
+function mailsafepro_settings_page_html() {
     if (!current_user_can('manage_options')) { return; }
     ?>
     <div class="wrap">
       <h1><?php echo esc_html__('MailSafePro', 'mailsafepro'); ?></h1>
       <form method="post" action="options.php">
         <?php
-          settings_fields('mev_settings');
-          do_settings_sections('mev-settings');
+          settings_fields('mailsafepro_settings');
+          do_settings_sections('mailsafepro-settings');
           submit_button();
         ?>
       </form>
@@ -67,22 +67,22 @@ function mev_settings_page_html() {
       <hr>
       <h2><?php echo esc_html__('Test connection', 'mailsafepro'); ?></h2>
       <p><?php echo esc_html__('Verify your configuration without exposing the API Key.', 'mailsafepro'); ?></p>
-      <div id="mev-test">
-        <input type="email" id="mev-test-email" class="regular-text" placeholder="user@example.com" />
-        <button class="button" id="mev-test-btn"><?php echo esc_html__('Test', 'mailsafepro'); ?></button>
-        <div id="mev-test-output" class="mev-badge" aria-live="polite"></div>
-        <pre id="mev-test-json" style="white-space:pre-wrap; margin-top:8px;"></pre>
+      <div id="mailsafepro-test">
+        <input type="email" id="mailsafepro-test-email" class="regular-text" placeholder="user@example.com" />
+        <button class="button" id="mailsafepro-test-btn"><?php echo esc_html__('Test', 'mailsafepro'); ?></button>
+        <div id="mailsafepro-test-output" class="mailsafepro-badge" aria-live="polite"></div>
+        <pre id="mailsafepro-test-json" style="white-space:pre-wrap; margin-top:8px;"></pre>
       </div>
     </div>
     <script>
     (function(){
-      const $btn = document.getElementById('mev-test-btn');
-      const $inp = document.getElementById('mev-test-email');
-      const $out = document.getElementById('mev-test-output');
-      const $json = document.getElementById('mev-test-json');
+      const $btn = document.getElementById('mailsafepro-test-btn');
+      const $inp = document.getElementById('mailsafepro-test-email');
+      const $out = document.getElementById('mailsafepro-test-output');
+      const $json = document.getElementById('mailsafepro-test-json');
 
       function setBadge(text, type){
-        $out.className = 'mev-badge ' + (type === 'ok' ? 'mev-badge--ok' : type === 'warn' ? 'mev-badge--warn' : 'mev-badge--err');
+        $out.className = 'mailsafepro-badge ' + (type === 'ok' ? 'mailsafepro-badge--ok' : type === 'warn' ? 'mailsafepro-badge--warn' : 'mailsafepro-badge--err');
         $out.textContent = text;
       }
 
@@ -93,9 +93,9 @@ function mev_settings_page_html() {
         $json.textContent = '';
 
         const data = new FormData();
-        data.append('action','mev_test_connection');
+        data.append('action','mailsafepro_test_connection');
         data.append('email', email);
-        data.append('_wpnonce','<?php echo esc_js( wp_create_nonce('mev_test_connection') ); ?>');
+        data.append('_wpnonce','<?php echo esc_js( wp_create_nonce('mailsafepro_test_connection') ); ?>');
 
         fetch(ajaxurl, { method:'POST', body:data, credentials:'same-origin' })
           .then(r=>r.json())
@@ -126,15 +126,15 @@ function mev_settings_page_html() {
 /**
  * AJAX de prueba: usa el proxy local y clasifica estados.
  */
-add_action('wp_ajax_mev_test_connection', 'mev_ajax_test_connection');
-function mev_ajax_test_connection() {
+add_action('wp_ajax_mailsafepro_test_connection', 'mailsafepro_ajax_test_connection');
+function mailsafepro_ajax_test_connection() {
     if (!current_user_can('manage_options')) {
         wp_send_json(['success'=>false,'message'=>__('Unauthorized', 'mailsafepro')], 403);
     }
-    check_ajax_referer('mev_test_connection');
+    check_ajax_referer('mailsafepro_test_connection');
 
     $email = sanitize_email(wp_unslash($_POST['email'] ?? 'test@example.com'));
-    $resp = wp_remote_post(rest_url('mev/v1/validate'), [
+    $resp = wp_remote_post(rest_url('mailsafepro/v1/validate'), [
         'timeout' => 8,
         'headers' => [
             'Content-Type' => 'application/json',

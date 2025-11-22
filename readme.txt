@@ -42,7 +42,7 @@ Privacy:
 5. Click “Test connection” to verify (valid / invalid / timeout). 
 6. Validation options:
    * Option A (CF7/GF): use your existing forms; validation runs on submit.
-   * Option B (HTML): add data-mev="1" to your email input or wrap it with .mev-email-validator for live validation. 
+   * Option B (HTML): add data-mailsafepro="1" to your email input or wrap it with .mailsafepro-email-validator for live validation. 
 
 == Frequently Asked Questions ==
 
@@ -59,7 +59,7 @@ The plugin degrades gracefully: it shows an informational message and allows sub
 No. The local endpoint includes email-level caching and lightweight rate limiting; requests are asynchronous. 
 
 = How do I enable live validation without CF7/GF? =
-Wrap your email input in a .mev-email-validator container or add data-mev="1"; the script will call the local proxy. 
+Wrap your email input in a .mailsafepro-email-validator container or add data-mailsafepro="1"; the script will call the local proxy. 
 
 = GDPR friendly? =
 Yes. The plugin does not store emails, and the API Key is never exposed to clients; confirm your API’s data handling for compliance. 

@@ -1,14 +1,17 @@
-.mev-validation-message {
+.mailsafepro-validation-message {
   margin-top: 4px;
   font-size: 0.9em;
 }
-.mev-validation-message.success {
+
+.mailsafepro-validation-message.success {
   color: #198754;
 }
-.mev-validation-message.error {
+
+.mailsafepro-validation-message.error {
   color: #d63638;
 }
-.mev-suggestion {
+
+.mailsafepro-suggestion {
   margin-top: 4px;
   background: none;
   border: 0;
@@ -18,7 +21,8 @@
   cursor: pointer;
   font-size: 0.9em;
 }
-.mev-suggestion:focus {
+
+.mailsafepro-suggestion:focus {
   outline: 2px solid #2271b1;
   outline-offset: 2px;
 }

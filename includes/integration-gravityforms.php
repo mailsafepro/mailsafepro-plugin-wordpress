@@ -8,12 +8,12 @@ defined('ABSPATH') || exit;
 
 // Solo registrar el hook si Gravity Forms está activo
 if (class_exists('GFForms')) {
-    add_filter('gform_validation', 'mev_gravityforms_validate_email');
+    add_filter('gform_validation', 'mailsafepro_gravityforms_validate_email');
 }
 
-function mev_gravityforms_validate_email($validation_result) {
+function mailsafepro_gravityforms_validate_email($validation_result) {
     $form = $validation_result['form'];
-    $strict = (int) get_option('mev_strict_mode', 0) === 1;
+    $strict = (int) get_option('mailsafepro_strict_mode', 0) === 1;
 
     foreach ($form['fields'] as &$field) {
         // Solo validar campos de tipo email
@@ -30,7 +30,7 @@ function mev_gravityforms_validate_email($validation_result) {
         }
 
         // Llamar a la API de validación
-        $response = wp_remote_post(rest_url('mev/v1/validate'), [
+        $response = wp_remote_post(rest_url('mailsafepro/v1/validate'), [
             'timeout' => 8,
             'headers' => [
                 'Content-Type' => 'application/json',

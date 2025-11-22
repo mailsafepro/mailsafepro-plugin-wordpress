@@ -2,17 +2,17 @@
     'use strict';
   
     $(document).ready(function() {
-      const $testBtn = $('#mev-test-btn');
-      const $testResult = $('#mev-test-result');
-      const $testJson = $('#mev-test-json');
+      const $testBtn = $('#mailsafepro-test-btn');
+      const $testResult = $('#mailsafepro-test-output');
+      const $testJson = $('#mailsafepro-test-json');
   
       if (!$testBtn.length) return;
   
       $testBtn.on('click', function(e) {
         e.preventDefault();
         
-        const apiKey = $('#mev_api_key').val().trim();
-        const apiUrl = $('#mev_api_url').val().trim();
+        const apiKey = $('#mailsafepro_api_key').val().trim();
+        const apiUrl = $('#mailsafepro_api_base_url').val().trim();
         
         if (!apiKey) {
           showResult('err', 'API Key vacía');
@@ -24,18 +24,18 @@
         }
   
         $testBtn.prop('disabled', true).text('Probando...');
-        $testResult.removeClass('mev-badge--ok mev-badge--err mev-badge--warn')
+        $testResult.removeClass('mailsafepro-badge--ok mailsafepro-badge--err mailsafepro-badge--warn')
                     .text('Validando...');
         $testJson.empty();
   
         // Llamar al proxy REST de WordPress
         $.ajax({
-          url: mevAdminSettings.validateUrl,
+          url: mailsafeproAdminSettings.validateUrl,
           method: 'POST',
           data: JSON.stringify({ email: 'test@example.com' }),
           contentType: 'application/json',
           headers: {
-            'X-WP-Nonce': mevAdminSettings.nonce
+            'X-WP-Nonce': mailsafeproAdminSettings.nonce
           },
           success: function(response) {
             if (response.valid === true) {
@@ -66,8 +66,8 @@
       });
   
       function showResult(type, text) {
-        $testResult.removeClass('mev-badge--ok mev-badge--err mev-badge--warn')
-                    .addClass('mev-badge mev-badge--' + type)
+        $testResult.removeClass('mailsafepro-badge--ok mailsafepro-badge--err mailsafepro-badge--warn')
+                    .addClass('mailsafepro-badge mailsafepro-badge--' + type)
                     .text(text);
       }
     });
